@@ -32,6 +32,7 @@ LICENCE_REPORTS_DIR ?= ./sciencebeam_dataset_builder/dataset/license/reports
 	hf-login hf-logout \
 	scielo-preprints-retrieve scielo-preprints-metadata scielo-preprints-split \
 	scielo-preprints-hf-dataset scielo-preprints-upload-to-hf biorxiv-jats-upload-to-hf \
+	pmc-french-retrieve pmc-french-build \
 	split-parquet dataset-card dataset-card-upload \
 	migrate-dry-run migrate verify migrate-upload \
 	remove-dry-run remove verify-removal remove-upload \
@@ -87,6 +88,18 @@ scielo-preprints-hf-dataset:
 		$(OUTPUT_DIR)/scielo-preprints-split.csv \
 		$(OUTPUT_DIR)/scielo-preprints-metadata.jsonl \
 		$(OUTPUT_DIR)/scielo-preprints-hf-dataset $(RUN_ARGS)
+
+# French-language CC BY / CC0 articles from PMC's open data on AWS, JATS + PDF.
+# Resumable; RUN_ARGS="--limit 20" for a trial run.
+pmc-french-retrieve:
+	uv run -m sciencebeam_dataset_builder.pmc_french.retrieve_cli \
+		$(OUTPUT_DIR)/pmc-french $(RUN_ARGS)
+
+# Build the open and restricted releases from what pmc-french-retrieve downloaded,
+# locally only, with import-report.csv listing every article's decision.
+pmc-french-build:
+	uv run -m sciencebeam_dataset_builder.pmc_french.build_cli \
+		$(OUTPUT_DIR)/pmc-french $(RUN_ARGS)
 
 # Everything corpus-specific arrives via CONFIG, so no repo id, stratum value or
 # count belongs in this file. Pass extra flags through RUN_ARGS, e.g. --plan-only.
